@@ -1,0 +1,93 @@
+import { lazy, Suspense } from 'react';
+import { createBrowserRouter, Outlet } from 'react-router-dom';
+import { Spinner } from '../components/ui/States';
+import { useAccess } from '../contexts/AccessContext';
+import { AccountPage } from '../features/account/AccountPage';
+import { AuditLogPage } from '../features/audit/AuditLogPage';
+import { AcceptInvitePage } from '../features/auth/AcceptInvitePage';
+import { LoginPage } from '../features/auth/LoginPage';
+import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
+import { RegisterPage } from '../features/auth/RegisterPage';
+import { CrashPage, NotFoundPage } from '../features/auth/StatusPages';
+import { SocietyDashboard } from '../features/dashboard/SocietyDashboard';
+import { MembersPage } from '../features/memberships/MembersPage';
+import { PlatformRoleEditorPage, PlatformRolesPage, SocietyRoleEditorPage, SocietyRolesPage } from '../features/permissions/RolesPages';
+import { PlatformSocietiesPage } from '../features/platform/PlatformSocietiesPage';
+import { PlatformUsersPage } from '../features/platform/PlatformUsersPage';
+import { HomeRedirect } from '../features/societies/HomeRedirect';
+import { MySocietiesPage } from '../features/societies/MySocietiesPage';
+import { SocietyProfilePage } from '../features/societies/SocietyProfilePage';
+import { PersonalLayout } from '../layouts/PersonalLayout';
+import { PlatformLayout } from '../layouts/PlatformLayout';
+import { SocietyLayout } from '../layouts/SocietyLayout';
+import { RedirectIfAuthed, RequireAuth, RequirePermission, RequirePlatform } from './guards';
+
+// Charts are only used on the platform overview: keep them out of everyone else's download.
+const PlatformDashboard = lazy(() => import('../features/platform/PlatformDashboard').then((m) => ({ default: m.PlatformDashboard })));
+
+function SocietyAudit() {
+  const { societyId } = useAccess();
+  return <AuditLogPage path={`/societies/${societyId}/audit`} title="Audit log" description="Every change made in this society, and who made it." />;
+}
+
+const p = (anyOf: string[], el: React.ReactNode) => <RequirePermission anyOf={anyOf}>{el}</RequirePermission>;
+const pp = (anyOf: string[], el: React.ReactNode) => <RequirePlatform anyOf={anyOf}>{el}</RequirePlatform>;
+
+export const routes = [
+  {
+    element: <RedirectIfAuthed />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+    ],
+  },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/invite', element: <AcceptInvitePage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: '/', element: <HomeRedirect /> },
+      {
+        element: <PersonalLayout />,
+        children: [
+          { path: '/societies', element: <MySocietiesPage /> },
+          { path: '/account', element: <AccountPage /> },
+        ],
+      },
+      {
+        path: '/s/:societyId',
+        element: <SocietyLayout />,
+        children: [
+          { index: true, element: p(['society.view'], <SocietyDashboard />) },
+          { path: 'members', element: p(['memberships.view'], <MembersPage />) },
+          { path: 'roles', element: p(['roles.view'], <SocietyRolesPage />) },
+          { path: 'roles/:roleId', element: p(['roles.view'], <SocietyRoleEditorPage />) },
+          { path: 'profile', element: p(['society.view'], <SocietyProfilePage />) },
+          { path: 'audit', element: p(['audit.view'], <SocietyAudit />) },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        path: '/platform',
+        element: <PlatformLayout />,
+        children: [
+          { index: true, element: pp(['platform.analytics.view'], <Suspense fallback={<Spinner />}><PlatformDashboard /></Suspense>) },
+          { path: 'societies', element: pp(['platform.societies.view'], <PlatformSocietiesPage />) },
+          { path: 'users', element: pp(['platform.users.view'], <PlatformUsersPage />) },
+          { path: 'roles', element: pp(['platform.roles.manage'], <PlatformRolesPage />) },
+          { path: 'roles/:roleId', element: pp(['platform.roles.manage'], <PlatformRoleEditorPage />) },
+          { path: 'templates', element: pp(['platform.templates.manage'], <PlatformRolesPage templates />) },
+          { path: 'templates/:roleId', element: pp(['platform.templates.manage'], <PlatformRoleEditorPage templates />) },
+          {
+            path: 'audit',
+            element: pp(['platform.audit.view'], <AuditLogPage path="/platform/audit" title="Platform audit log" description="Every recorded action across all societies." />),
+          },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+];
+
+export const router = createBrowserRouter([{ element: <Outlet />, errorElement: <CrashPage />, children: routes }]);

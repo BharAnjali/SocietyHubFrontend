@@ -1,73 +1,53 @@
-# React + TypeScript + Vite
+# SocietyHub — Web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The web front end of SocietyHub, a multi-tenant platform for running housing societies.
+The API, design documents and project status live in
+[SocietyHubBackend](https://github.com/BharAnjali/SocietyHubBackend).
 
-Currently, two official plugins are available:
+## Stack
+React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · React Router 7 ·
+React Hook Form + Zod · Lucide icons · Recharts · Vitest + Testing Library
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it locally
 
-## React Compiler
+Start the API first (see the backend README), then:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm ci
+npm run dev        # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The dev server proxies `/api` to `http://localhost:3000`, so the browser only ever talks to one
+origin and the session cookies stay first-party (`SameSite=Strict`). Set `VITE_API_PROXY` in
+`.env` if the API runs elsewhere. In hosting, Vercel rewrites `/api` the same way.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Demo accounts are listed in the backend README.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## How access works in the UI
+- The session lives in HttpOnly cookies; the app never sees or stores a token. A 401 triggers
+  one shared refresh, then the original request is retried.
+- For the society in the URL, the app loads the user's permission map
+  (`/me/societies/:id/access`). Navigation items, buttons and routes declare the permissions they
+  need and are hidden when the user lacks them. This is convenience only — the API enforces the
+  same rules on every request, and any 403 makes the app refetch the permission map.
+
+## Scripts
+```bash
+npm test           # Vitest
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Structure
+```
+src/
+  components/ui/     buttons, fields, dialog, table, badges, states
+  components/layout/ logo, society plaque (switcher)
+  contexts/          session and per-society access
+  features/          auth, account, societies, dashboard, memberships, permissions, platform, audit
+  layouts/           app shell, society / platform / personal / auth layouts
+  routes/            router and guards
+  services/          API client, query client, shared types
+  styles/            design tokens (Tailwind theme)
 ```
