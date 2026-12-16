@@ -1,6 +1,8 @@
 import {
-  Building2, ClipboardList, Gauge, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog, type LucideIcon,
+  Building2, ClipboardList, Contact, FileText, Landmark, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
+  type LucideIcon,
 } from 'lucide-react';
+import type { DataScope } from '../services/types';
 
 export interface NavItem {
   label: string;
@@ -8,6 +10,10 @@ export interface NavItem {
   icon: LucideIcon;
   /** Shown when the user holds any of these permissions. */
   anyOf: string[];
+  /** Only when the (first) permission is held with this scope… */
+  scope?: DataScope;
+  /** …or only when it is NOT held with this scope (e.g. residents see "My home", the office sees "Flats"). */
+  notScope?: DataScope;
   end?: boolean;
 }
 export interface NavGroup {
@@ -23,6 +29,15 @@ export interface NavGroup {
 export const SOCIETY_NAV: NavGroup[] = [
   { items: [{ label: 'Dashboard', to: '', icon: LayoutDashboard, anyOf: ['society.view'], end: true }] },
   {
+    label: 'Property',
+    items: [
+      { label: 'Flats', to: 'flats', icon: Building2, anyOf: ['flats.view'], scope: 'ALL' },
+      { label: 'My home', to: 'flats', icon: House, anyOf: ['flats.view'], notScope: 'ALL' },
+      { label: 'Residents', to: 'residents', icon: Contact, anyOf: ['residents.view'], scope: 'ALL' },
+      { label: 'Documents', to: 'documents', icon: FileText, anyOf: ['documents.view'] },
+    ],
+  },
+  {
     label: 'Community',
     items: [{ label: 'Members', to: 'members', icon: Users, anyOf: ['memberships.view'] }],
   },
@@ -30,7 +45,7 @@ export const SOCIETY_NAV: NavGroup[] = [
     label: 'Administration',
     items: [
       { label: 'Roles & permissions', to: 'roles', icon: KeyRound, anyOf: ['roles.view'] },
-      { label: 'Society profile', to: 'profile', icon: Building2, anyOf: ['society.view'] },
+      { label: 'Society profile', to: 'profile', icon: Landmark, anyOf: ['society.view'] },
       { label: 'Audit log', to: 'audit', icon: ScrollText, anyOf: ['audit.view'] },
     ],
   },
@@ -55,8 +70,12 @@ export const PLATFORM_NAV: NavGroup[] = [
   },
 ];
 
-export function visibleGroups(groups: NavGroup[], can: (key: string) => boolean): NavGroup[] {
-  return groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => i.anyOf.some(can)) }))
-    .filter((g) => g.items.length > 0);
+export function visibleGroups(groups: NavGroup[], can: (key: string, scope?: DataScope) => boolean): NavGroup[] {
+  const show = (i: NavItem) => {
+    if (!i.anyOf.some((k) => can(k))) return false;
+    if (i.scope && !can(i.anyOf[0]!, i.scope)) return false;
+    if (i.notScope && can(i.anyOf[0]!, i.notScope)) return false;
+    return true;
+  };
+  return groups.map((g) => ({ ...g, items: g.items.filter(show) })).filter((g) => g.items.length > 0);
 }

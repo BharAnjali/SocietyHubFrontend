@@ -10,7 +10,11 @@ import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/Password
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { CrashPage, NotFoundPage } from '../features/auth/StatusPages';
 import { SocietyDashboard } from '../features/dashboard/SocietyDashboard';
+import { DocumentsPage } from '../features/documents/DocumentsPage';
+import { FlatDetailPage } from '../features/flats/FlatDetailPage';
+import { FlatsPage } from '../features/flats/FlatsPage';
 import { MembersPage } from '../features/memberships/MembersPage';
+import { ResidentsPage } from '../features/residents/ResidentsPage';
 import { PlatformRoleEditorPage, PlatformRolesPage, SocietyRoleEditorPage, SocietyRolesPage } from '../features/permissions/RolesPages';
 import { PlatformSocietiesPage } from '../features/platform/PlatformSocietiesPage';
 import { PlatformUsersPage } from '../features/platform/PlatformUsersPage';
@@ -61,6 +65,10 @@ export const routes = [
         children: [
           { index: true, element: p(['society.view'], <SocietyDashboard />) },
           { path: 'members', element: p(['memberships.view'], <MembersPage />) },
+          { path: 'flats', element: p(['flats.view'], <FlatsPage />) },
+          { path: 'flats/:flatId', element: p(['flats.view'], <FlatDetailPage />) },
+          { path: 'residents', element: p(['residents.view'], <ResidentsPage />) },
+          { path: 'documents', element: p(['documents.view'], <DocumentsPage />) },
           { path: 'roles', element: p(['roles.view'], <SocietyRolesPage />) },
           { path: 'roles/:roleId', element: p(['roles.view'], <SocietyRoleEditorPage />) },
           { path: 'profile', element: p(['society.view'], <SocietyProfilePage />) },

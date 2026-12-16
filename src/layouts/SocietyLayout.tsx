@@ -46,7 +46,7 @@ export function SocietyLayout() {
     );
   }
 
-  const groups = visibleGroups(SOCIETY_NAV, (k) => value.can(k));
+  const groups = visibleGroups(SOCIETY_NAV, (k, s) => value.can(k, s));
   const society = value.access.society!;
   return (
     <AccessProvider value={value}>

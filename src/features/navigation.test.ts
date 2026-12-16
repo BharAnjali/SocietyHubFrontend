@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { SOCIETY_NAV, visibleGroups } from './navigation';
 
-const labels = (can: string[]) =>
-  visibleGroups(SOCIETY_NAV, (k) => can.includes(k)).flatMap((g) => g.items.map((i) => i.label));
+import type { DataScope } from '../services/types';
+
+const labels = (can: string[] | Record<string, DataScope[]>) => {
+  const held = Array.isArray(can) ? Object.fromEntries(can.map((k) => [k, ['NONE' as DataScope]])) : can;
+  return visibleGroups(SOCIETY_NAV, (k, scope) => !!held[k] && (!scope || held[k]!.includes('ALL') || held[k]!.includes(scope))).flatMap((g) =>
+    g.items.map((i) => i.label),
+  );
+};
 
 describe('permission-driven navigation', () => {
   it('shows only items the user may open', () => {
@@ -13,6 +19,11 @@ describe('permission-driven navigation', () => {
   it('drops a whole group when none of its items is visible', () => {
     const groups = visibleGroups(SOCIETY_NAV, (k) => k === 'memberships.view');
     expect(groups.map((g) => g.label)).toEqual(['Community']);
+  });
+
+  it('the office sees "Flats" and the directory; a household sees "My home"', () => {
+    expect(labels({ 'flats.view': ['ALL'], 'residents.view': ['ALL'] })).toEqual(['Flats', 'Residents']);
+    expect(labels({ 'flats.view': ['OWN_FLAT'], 'residents.view': ['OWN_FLAT'], 'documents.view': ['OWN_FLAT'] })).toEqual(['My home', 'Documents']);
   });
 
   it('shows nothing without permissions', () => {

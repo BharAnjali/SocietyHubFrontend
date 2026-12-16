@@ -60,7 +60,7 @@ export function PlatformSocietiesPage() {
           <SearchBox value={q} onChange={(v) => (setQ(v), setPage(1))} placeholder="Search name, code or city" label="Search societies" />
           <label className="flex items-center gap-2 text-sm text-muted">
             Status
-            <Select value={status} onChange={(e) => (setStatus(e.target.value), setPage(1))} className="h-9 w-36 text-sm">
+            <Select value={status} onChange={(e) => (setStatus(e.target.value), setPage(1))} className="h-9 max-w-36 text-sm">
               <option value="">Any</option>
               <option value="ACTIVE">Active</option>
               <option value="SUSPENDED">Suspended</option>

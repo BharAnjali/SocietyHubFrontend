@@ -12,6 +12,7 @@ import { DataTable, Pagination, SearchBox, type Column } from '../../components/
 import { ConfirmDialog, Dialog } from '../../components/ui/Dialog';
 import { Field, Input, Select, Textarea } from '../../components/ui/Field';
 import { Avatar, PageHeader, Panel, Tabs } from '../../components/ui/Layout';
+import { FlatPicker } from '../../components/ui/Pickers';
 import { Can, useAccess } from '../../contexts/AccessContext';
 import { useSession } from '../../contexts/SessionContext';
 import { api, errorMessage } from '../../services/api';
@@ -90,19 +91,25 @@ function MemberList({ tab, q, setQ, page, setPage }: { tab: Tab; q: string; setQ
   const qc = useQueryClient();
   const [action, setAction] = useState<Action>(null);
   const [reason, setReason] = useState('');
+  const [linkFlat, setLinkFlat] = useState('');
   const status = tab === 'PAST' ? undefined : TAB_STATUS[tab as keyof typeof TAB_STATUS];
   const list = useMembers(societyId, { status, q: q || undefined, page, limit: 20 });
   const rows = tab === 'PAST' ? list.data?.items.filter((r) => r.status === 'LEFT' || r.status === 'REJECTED') : list.data?.items;
 
   const act = useMutation({
     mutationFn: async ({ kind, row }: NonNullable<Action>) =>
-      api.post(`/societies/${societyId}/memberships/${row.id}/${kind}`, kind === 'reject' || kind === 'suspend' ? { reason: reason || undefined } : undefined),
+      api.post(
+        `/societies/${societyId}/memberships/${row.id}/${kind}`,
+        kind === 'reject' || kind === 'suspend' ? { reason: reason || undefined } : kind === 'approve' && linkFlat ? { flatId: linkFlat } : undefined,
+      ),
     onSuccess: (_, { kind, row }) => {
       const done = { approve: 'Approved', reject: 'Rejected', suspend: 'Suspended', reactivate: 'Reactivated' }[kind];
       toast.success(`${done} ${row.fullName}`);
       setAction(null);
       setReason('');
+      setLinkFlat('');
       void qc.invalidateQueries({ queryKey: ['members', societyId] });
+      void qc.invalidateQueries({ queryKey: ['residents', societyId] });
       void qc.invalidateQueries({ queryKey: ['society', societyId] });
     },
   });
@@ -221,9 +228,19 @@ function MemberList({ tab, q, setQ, page, setPage }: { tab: Tab; q: string; setQ
           onClose={() => {
             setAction(null);
             setReason('');
+            setLinkFlat('');
             act.reset();
           }}
         >
+          {action.kind === 'approve' && can('residents.create', 'ALL') && action.row.category !== 'STAFF' && (
+            <FlatPicker
+              label="Link to their flat"
+              hint={action.row.unit ? `They said: ${action.row.unit}. Linking lets them see their flat right away.` : 'Optional. Linking lets them see their flat right away.'}
+              value={linkFlat}
+              onChange={setLinkFlat}
+              initialQuery={action.row.unit ?? ''}
+            />
+          )}
           {(action.kind === 'reject' || action.kind === 'suspend') && (
             <Field label="Reason" optional={action.kind === 'reject'} hint={action.kind === 'reject' ? 'Shown to the person.' : 'Recorded in the audit log.'}>
               {(p) => <Textarea {...p} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />}

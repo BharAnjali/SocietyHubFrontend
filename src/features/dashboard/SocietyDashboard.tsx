@@ -5,6 +5,7 @@ import { PageHeader, Panel } from '../../components/ui/Layout';
 import { ErrorState, Skeleton } from '../../components/ui/States';
 import { useAccess } from '../../contexts/AccessContext';
 import { useSession } from '../../contexts/SessionContext';
+import { usePropertySummary, useFlats } from '../flats/api';
 import { useSocietyProfile } from '../societies/api';
 
 /**
@@ -38,6 +39,9 @@ export function SocietyDashboard() {
           <Stat label="Roles defined" value={s.roleCount ?? 0} link={can('roles.view') ? { to: `/s/${societyId}/roles`, label: 'Manage roles' } : undefined} />
         </dl>
       )}
+
+      {can('flats.view', 'ALL') && <PropertyStrip societyId={societyId} />}
+      {can('flats.view') && !can('flats.view', 'ALL') && <MyHome societyId={societyId} />}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Panel title="About the society" padded>
@@ -92,7 +96,7 @@ export function SocietyDashboard() {
       {!can('memberships.view') && (
         <p className="mt-6 flex items-center gap-2 text-sm text-muted">
           <CircleDashed className="size-4" aria-hidden />
-          More of your society — dues, complaints, notices — appears here as those features are switched on.
+          Dues, complaints and notices appear here as those features are switched on.
         </p>
       )}
     </>
@@ -115,3 +119,48 @@ function Stat({ label, value, link }: { label: string; value: number; link?: { t
   );
 }
 
+
+function PropertyStrip({ societyId }: { societyId: string }) {
+  const p = usePropertySummary(societyId);
+  if (!p.data || p.data.flats.total === 0) return null;
+  const f = p.data.flats;
+  const occupied = f.ownerOccupied + f.rented;
+  return (
+    <dl className="mb-6 grid grid-cols-2 divide-line rounded-[var(--radius-panel)] border border-line bg-panel sm:grid-cols-4 sm:divide-x [&>div]:border-line max-sm:[&>div:nth-child(n+3)]:border-t">
+      <Stat label="Flats" value={f.total} link={{ to: `/s/${societyId}/flats`, label: `${p.data.towers} towers` }} />
+      <Stat label="Occupied" value={occupied} link={{ to: `/s/${societyId}/flats`, label: `${f.rented} rented` }} />
+      <Stat label="Vacant" value={f.vacant} />
+      <Stat
+        label="Residents"
+        value={p.data.residents.residents}
+        link={p.data.residents.pendingVerification ? { to: `/s/${societyId}/residents`, label: `${p.data.residents.pendingVerification} to verify` } : undefined}
+      />
+    </dl>
+  );
+}
+
+function MyHome({ societyId }: { societyId: string }) {
+  const flats = useFlats(societyId, { limit: 5 });
+  if (!flats.data) return null;
+  return (
+    <Panel title="Your home" className="mb-6">
+      {flats.data.items.length === 0 ? (
+        <p className="px-4 py-5 text-sm text-muted">You’re not linked to a flat yet. Ask the society office to add you to your flat.</p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {flats.data.items.map((f) => (
+            <li key={f.id}>
+              <Link to={`/s/${societyId}/flats/${f.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-page">
+                <span>
+                  <span className="font-semibold tabular">Flat {f.number}</span>
+                  <span className="block text-sm text-muted">{f.towerName}, {f.floorLabel.toLowerCase()}, {f.residentCount} {f.residentCount === 1 ? 'resident' : 'residents'}</span>
+                </span>
+                <span className="text-sm font-medium text-action">Open</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
