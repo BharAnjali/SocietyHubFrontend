@@ -1,5 +1,5 @@
 import {
-  Building2, CalendarDays, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
+  BarChart3, Building2, CalendarDays, IndianRupee, Receipt, Wallet, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataScope } from '../services/types';
@@ -35,6 +35,15 @@ export const SOCIETY_NAV: NavGroup[] = [
       { label: 'My home', to: 'flats', icon: House, anyOf: ['flats.view'], notScope: 'ALL' },
       { label: 'Residents', to: 'residents', icon: Contact, anyOf: ['residents.view'], scope: 'ALL' },
       { label: 'Documents', to: 'documents', icon: FileText, anyOf: ['documents.view'] },
+    ],
+  },
+  {
+    label: 'Finance',
+    items: [
+      { label: 'My dues', to: 'dues', icon: Wallet, anyOf: ['maintenance.view'], notScope: 'ALL' },
+      { label: 'Billing', to: 'billing', icon: Receipt, anyOf: ['maintenance.view'], scope: 'ALL' },
+      { label: 'Expenses', to: 'expenses', icon: IndianRupee, anyOf: ['expenses.view'] },
+      { label: 'Finance overview', to: 'finance', icon: BarChart3, anyOf: ['reports.financial'] },
     ],
   },
   {

@@ -7,6 +7,8 @@ import { useAccess } from '../../contexts/AccessContext';
 import { useSession } from '../../contexts/SessionContext';
 import { useAnnouncements } from '../announcements/api';
 import { useElections } from '../elections/api';
+import { useBills } from '../finance/api';
+import { formatINR } from '../../utils/money';
 import { usePropertySummary, useFlats } from '../flats/api';
 import { useSocietyProfile } from '../societies/api';
 
@@ -45,6 +47,7 @@ export function SocietyDashboard() {
       {can('flats.view', 'ALL') && <PropertyStrip societyId={societyId} />}
       {can('flats.view') && !can('flats.view', 'ALL') && <MyHome societyId={societyId} />}
 
+      {can('maintenance.view') && !can('maintenance.view', 'ALL') && <DuesCard societyId={societyId} />}
       {can('elections.cast_vote') && <OpenVotes societyId={societyId} />}
       {can('announcements.view') && <LatestNotices societyId={societyId} />}
 
@@ -200,5 +203,18 @@ function LatestNotices({ societyId }: { societyId: string }) {
         ))}
       </ul>
     </Panel>
+  );
+}
+
+function DuesCard({ societyId }: { societyId: string }) {
+  const bills = useBills(societyId, { status: 'OPEN', limit: 50 });
+  const due = (bills.data?.items ?? []).reduce((s, b) => s + b.outstandingPaise, 0);
+  const overdue = (bills.data?.items ?? []).some((b) => b.overdue);
+  if (!bills.data || due === 0) return null;
+  return (
+    <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border px-5 py-4 ${overdue ? 'border-bad/30 bg-bad-soft' : 'border-line bg-panel'}`}>
+      <p><span className="font-semibold">{overdue ? 'Overdue maintenance:' : 'Maintenance due:'}</span> <span className="tabular">{formatINR(due, true)}</span></p>
+      <Link to={`/s/${societyId}/dues`} className="text-sm font-semibold text-action hover:underline">View and pay</Link>
+    </div>
   );
 }

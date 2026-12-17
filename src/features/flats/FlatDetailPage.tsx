@@ -14,6 +14,7 @@ import { Can, useAccess } from '../../contexts/AccessContext';
 import { api, errorMessage } from '../../services/api';
 import { formatDate } from '../../utils/format';
 import { DocumentList } from '../documents/DocumentList';
+import { FlatDues } from '../finance/DuesPage';
 import { invalidateResidents } from '../residents/invalidate';
 import { ResidentDialog } from '../residents/ResidentDialogs';
 import { useFlat, useFlatResidents } from './api';
@@ -60,6 +61,13 @@ export function FlatDetailPage() {
         <div className="lg:col-span-2">
           <HouseholdPanel flat={f} />
         </div>
+        {can('maintenance.view') && (
+          <div className="lg:col-span-2">
+            <Panel title="Dues & payments" padded>
+              <FlatDues flatId={f.id} flatNumber={f.number} />
+            </Panel>
+          </div>
+        )}
         <div className="lg:col-span-2">
           <Panel title="Flat documents">
             <DocumentList fixed={{ flatId: f.id, entityType: 'FLAT' }} uploadFor={{ entityType: 'FLAT', flatId: f.id, flatNumber: f.number }} compact />

@@ -18,6 +18,9 @@ import { CommitteeDetailPage, CommitteesPage } from '../features/committees/Comm
 import { ElectionDetailPage } from '../features/elections/ElectionDetailPage';
 import { ElectionsPage } from '../features/elections/ElectionsPage';
 import { MeetingDetailPage, MeetingsPage, TasksPage } from '../features/meetings/MeetingsPages';
+import { BillingPage } from '../features/finance/BillingPage';
+import { DuesPage } from '../features/finance/DuesPage';
+import { ExpensesPage } from '../features/finance/ExpensesPage';
 import { MembersPage } from '../features/memberships/MembersPage';
 import { ResidentsPage } from '../features/residents/ResidentsPage';
 import { PlatformRoleEditorPage, PlatformRolesPage, SocietyRoleEditorPage, SocietyRolesPage } from '../features/permissions/RolesPages';
@@ -33,6 +36,8 @@ import { RedirectIfAuthed, RequireAuth, RequirePermission, RequirePlatform } fro
 
 // Charts are only used on the platform overview: keep them out of everyone else's download.
 const PlatformDashboard = lazy(() => import('../features/platform/PlatformDashboard').then((m) => ({ default: m.PlatformDashboard })));
+
+const FinanceOverview = lazy(() => import('../features/finance/FinanceOverview').then((m) => ({ default: m.FinanceOverview })));
 
 function SocietyAudit() {
   const { societyId } = useAccess();
@@ -82,6 +87,10 @@ export const routes = [
           { path: 'meetings', element: p(['meetings.view'], <MeetingsPage />) },
           { path: 'meetings/:meetingId', element: p(['meetings.view'], <MeetingDetailPage />) },
           { path: 'tasks', element: p(['meetings.manage_action_items'], <TasksPage />) },
+          { path: 'dues', element: p(['maintenance.view'], <DuesPage />) },
+          { path: 'billing', element: p(['maintenance.view'], <BillingPage />) },
+          { path: 'expenses', element: p(['expenses.view'], <ExpensesPage />) },
+          { path: 'finance', element: p(['reports.financial'], <Suspense fallback={<Spinner />}><FinanceOverview /></Suspense>) },
           { path: 'roles', element: p(['roles.view'], <SocietyRolesPage />) },
           { path: 'roles/:roleId', element: p(['roles.view'], <SocietyRoleEditorPage />) },
           { path: 'profile', element: p(['society.view'], <SocietyProfilePage />) },

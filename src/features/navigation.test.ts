@@ -33,6 +33,11 @@ describe('permission-driven navigation', () => {
     expect(labels({ 'meetings.manage_action_items': ['ALL'] })).toEqual(['Action items']);
   });
 
+  it('finance: households get "My dues"; the office gets billing, expenses and the overview', () => {
+    expect(labels({ 'maintenance.view': ['OWN_FLAT'] })).toEqual(['My dues']);
+    expect(labels({ 'maintenance.view': ['ALL'], 'expenses.view': ['NONE'], 'reports.financial': ['NONE'] })).toEqual(['Billing', 'Expenses', 'Finance overview']);
+  });
+
   it('shows nothing without permissions', () => {
     expect(labels([])).toEqual([]);
   });
