@@ -1,5 +1,5 @@
 import {
-  Building2, ClipboardList, Contact, FileText, Landmark, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
+  Building2, CalendarDays, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataScope } from '../services/types';
@@ -39,7 +39,15 @@ export const SOCIETY_NAV: NavGroup[] = [
   },
   {
     label: 'Community',
-    items: [{ label: 'Members', to: 'members', icon: Users, anyOf: ['memberships.view'] }],
+    items: [
+      { label: 'Announcements', to: 'announcements', icon: Megaphone, anyOf: ['announcements.view'] },
+      { label: 'Elections & polls', to: 'elections', icon: Vote, anyOf: ['elections.view'] },
+      { label: 'Meetings', to: 'meetings', icon: CalendarDays, anyOf: ['meetings.view'] },
+      { label: 'My tasks', to: 'tasks', icon: ListTodo, anyOf: ['meetings.manage_action_items'], notScope: 'ALL' },
+      { label: 'Action items', to: 'tasks', icon: ListTodo, anyOf: ['meetings.manage_action_items'], scope: 'ALL' },
+      { label: 'Committees', to: 'committees', icon: Users2, anyOf: ['committees.view'] },
+      { label: 'Members', to: 'members', icon: Users, anyOf: ['memberships.view'] },
+    ],
   },
   {
     label: 'Administration',

@@ -26,6 +26,13 @@ describe('permission-driven navigation', () => {
     expect(labels({ 'flats.view': ['OWN_FLAT'], 'residents.view': ['OWN_FLAT'], 'documents.view': ['OWN_FLAT'] })).toEqual(['My home', 'Documents']);
   });
 
+  it('community items follow permissions; action items show as "My tasks" for assignees', () => {
+    expect(labels({ 'announcements.view': ['NONE'], 'elections.view': ['NONE'], 'meetings.view': ['NONE'], 'meetings.manage_action_items': ['ASSIGNED'] })).toEqual([
+      'Announcements', 'Elections & polls', 'Meetings', 'My tasks',
+    ]);
+    expect(labels({ 'meetings.manage_action_items': ['ALL'] })).toEqual(['Action items']);
+  });
+
   it('shows nothing without permissions', () => {
     expect(labels([])).toEqual([]);
   });

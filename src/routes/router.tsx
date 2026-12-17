@@ -13,6 +13,11 @@ import { SocietyDashboard } from '../features/dashboard/SocietyDashboard';
 import { DocumentsPage } from '../features/documents/DocumentsPage';
 import { FlatDetailPage } from '../features/flats/FlatDetailPage';
 import { FlatsPage } from '../features/flats/FlatsPage';
+import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage';
+import { CommitteeDetailPage, CommitteesPage } from '../features/committees/CommitteesPages';
+import { ElectionDetailPage } from '../features/elections/ElectionDetailPage';
+import { ElectionsPage } from '../features/elections/ElectionsPage';
+import { MeetingDetailPage, MeetingsPage, TasksPage } from '../features/meetings/MeetingsPages';
 import { MembersPage } from '../features/memberships/MembersPage';
 import { ResidentsPage } from '../features/residents/ResidentsPage';
 import { PlatformRoleEditorPage, PlatformRolesPage, SocietyRoleEditorPage, SocietyRolesPage } from '../features/permissions/RolesPages';
@@ -69,6 +74,14 @@ export const routes = [
           { path: 'flats/:flatId', element: p(['flats.view'], <FlatDetailPage />) },
           { path: 'residents', element: p(['residents.view'], <ResidentsPage />) },
           { path: 'documents', element: p(['documents.view'], <DocumentsPage />) },
+          { path: 'announcements', element: p(['announcements.view'], <AnnouncementsPage />) },
+          { path: 'elections', element: p(['elections.view'], <ElectionsPage />) },
+          { path: 'elections/:electionId', element: p(['elections.view'], <ElectionDetailPage />) },
+          { path: 'committees', element: p(['committees.view'], <CommitteesPage />) },
+          { path: 'committees/:committeeId', element: p(['committees.view'], <CommitteeDetailPage />) },
+          { path: 'meetings', element: p(['meetings.view'], <MeetingsPage />) },
+          { path: 'meetings/:meetingId', element: p(['meetings.view'], <MeetingDetailPage />) },
+          { path: 'tasks', element: p(['meetings.manage_action_items'], <TasksPage />) },
           { path: 'roles', element: p(['roles.view'], <SocietyRolesPage />) },
           { path: 'roles/:roleId', element: p(['roles.view'], <SocietyRoleEditorPage />) },
           { path: 'profile', element: p(['society.view'], <SocietyProfilePage />) },

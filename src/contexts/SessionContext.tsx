@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { api, onSessionExpired, statusOf } from '../services/api';
 import type { PlatformAccess, User } from '../services/types';
+import { useRealtime } from '../features/notifications/useRealtime';
 
 interface SessionValue {
   user: User | null;
@@ -31,6 +32,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: 60_000 });
   const user = me.data ?? null;
+  useRealtime(user?.id);
   const platform = useQuery({
     queryKey: ['access', 'platform', user?.id],
     queryFn: async () => (await api.get<PlatformAccess>('/me/access')).data,

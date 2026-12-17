@@ -24,6 +24,7 @@
     "react-hook-form": "^7.93.0",
     "react-router-dom": "^7.13.1",
     "recharts": "^3.11.3",
+    "socket.io-client": "^4.8.4",
     "sonner": "^2.0.8",
     "zod": "^4.6.7"
   },

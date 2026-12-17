@@ -5,6 +5,8 @@ import { PageHeader, Panel } from '../../components/ui/Layout';
 import { ErrorState, Skeleton } from '../../components/ui/States';
 import { useAccess } from '../../contexts/AccessContext';
 import { useSession } from '../../contexts/SessionContext';
+import { useAnnouncements } from '../announcements/api';
+import { useElections } from '../elections/api';
 import { usePropertySummary, useFlats } from '../flats/api';
 import { useSocietyProfile } from '../societies/api';
 
@@ -42,6 +44,9 @@ export function SocietyDashboard() {
 
       {can('flats.view', 'ALL') && <PropertyStrip societyId={societyId} />}
       {can('flats.view') && !can('flats.view', 'ALL') && <MyHome societyId={societyId} />}
+
+      {can('elections.cast_vote') && <OpenVotes societyId={societyId} />}
+      {can('announcements.view') && <LatestNotices societyId={societyId} />}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Panel title="About the society" padded>
@@ -161,6 +166,39 @@ function MyHome({ societyId }: { societyId: string }) {
           ))}
         </ul>
       )}
+    </Panel>
+  );
+}
+
+function OpenVotes({ societyId }: { societyId: string }) {
+  const e = useElections(societyId);
+  const open = (e.data ?? []).filter((x) => x.status === 'ACTIVE' && x.amEligible && x.myUnitsVoted === 0);
+  if (!open.length) return null;
+  return (
+    <div role="status" className="mb-6 flex flex-col gap-2 rounded-[var(--radius-panel)] border border-action/30 bg-action-soft px-5 py-4">
+      {open.map((x) => (
+        <p key={x.id} className="flex flex-wrap items-center justify-between gap-3">
+          <span><span className="font-semibold">Your vote is open:</span> {x.title}</span>
+          <Link to={`/s/${societyId}/elections/${x.id}`} className="text-sm font-semibold text-action hover:underline">Vote now</Link>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function LatestNotices({ societyId }: { societyId: string }) {
+  const a = useAnnouncements(societyId, 'PUBLISHED', 3);
+  if (!a.data?.items.length) return null;
+  return (
+    <Panel title="Latest notices" className="mb-6" actions={<Link to={`/s/${societyId}/announcements`} className="text-sm font-medium text-action hover:underline">All notices</Link>}>
+      <ul className="divide-y divide-line">
+        {a.data.items.map((n) => (
+          <li key={n.id} className="px-4 py-3">
+            <p className="font-medium">{n.title}</p>
+            <p className="line-clamp-2 text-sm text-muted">{n.body}</p>
+          </li>
+        ))}
+      </ul>
     </Panel>
   );
 }

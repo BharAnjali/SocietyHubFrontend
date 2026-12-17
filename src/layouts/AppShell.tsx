@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/ui/Layout';
 import { useSession } from '../contexts/SessionContext';
 import type { NavGroup } from '../features/navigation';
+import { NotificationBell } from '../features/notifications/NotificationBell';
 
 interface AppShellProps {
   plaque: ReactNode;
@@ -70,6 +71,7 @@ export function AppShell({ plaque, groups, base = '', banner, children }: AppShe
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
           <div className="flex-1" />
+          <NotificationBell />
           <ProfileMenu />
         </header>
         <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>

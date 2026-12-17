@@ -10,7 +10,10 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', changeOrigin: false } },
+    proxy: {
+      '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', changeOrigin: false },
+      '/socket.io': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', ws: true, changeOrigin: false },
+    },
   },
   test: {
     environment: 'jsdom',

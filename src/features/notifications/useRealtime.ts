@@ -1,0 +1,31 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { io } from 'socket.io-client';
+import { toast } from 'sonner';
+import type { AppNotification } from './api';
+
+/**
+ * One Socket.IO connection per signed-in session (same-origin, session cookie).
+ * Where WebSockets are unavailable (e.g. behind some proxies) Socket.IO falls
+ * back to HTTP long-polling. Payloads are short; details are fetched over REST.
+ */
+export function useRealtime(userId: string | undefined) {
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!userId) return;
+    const socket = io({ path: '/socket.io', withCredentials: true, reconnectionDelayMax: 30_000 });
+    socket.on('notification', (n: AppNotification) => {
+      void qc.invalidateQueries({ queryKey: ['notifications'] });
+      const show = n.priority === 'EMERGENCY' || n.priority === 'HIGH' ? toast.warning : toast;
+      show(n.title, { description: n.body ?? undefined });
+      // Lists that may have changed because of this event.
+      if (n.type.startsWith('ANNOUNCEMENT')) void qc.invalidateQueries({ queryKey: ['announcements'] });
+      if (n.type.startsWith('ELECTION')) void qc.invalidateQueries({ queryKey: ['elections'] });
+      if (n.type.startsWith('MEETING') || n.type.startsWith('ACTION')) void qc.invalidateQueries({ queryKey: ['meetings'] });
+    });
+    socket.on('access.changed', () => void qc.invalidateQueries({ queryKey: ['access'] }));
+    return () => {
+      socket.close();
+    };
+  }, [userId, qc]);
+}
