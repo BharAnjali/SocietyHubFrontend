@@ -9,11 +9,20 @@ import type { AppNotification } from './api';
  * Where WebSockets are unavailable (e.g. behind some proxies) Socket.IO falls
  * back to HTTP long-polling. Payloads are short; details are fetched over REST.
  */
+const POLLING_ONLY = import.meta.env.PROD && import.meta.env.VITE_SOCKET_WEBSOCKET !== 'true';
+
 export function useRealtime(userId: string | undefined) {
   const qc = useQueryClient();
   useEffect(() => {
     if (!userId) return;
-    const socket = io({ path: '/socket.io', withCredentials: true, reconnectionDelayMax: 30_000 });
+    const socket = io({
+      path: '/socket.io',
+      withCredentials: true,
+      reconnectionDelayMax: 30_000,
+      // Vercel's rewrite cannot carry WebSockets, so hosted builds use long-polling
+      // through the same origin. Local Docker (nginx) sets VITE_SOCKET_WEBSOCKET=true.
+      ...(POLLING_ONLY && { transports: ['polling'] }),
+    });
     socket.on('notification', (n: AppNotification) => {
       void qc.invalidateQueries({ queryKey: ['notifications'] });
       const show = n.priority === 'EMERGENCY' || n.priority === 'HIGH' ? toast.warning : toast;

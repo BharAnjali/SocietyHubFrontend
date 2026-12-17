@@ -23,6 +23,18 @@ origin and the session cookies stay first-party (`SameSite=Strict`). Set `VITE_A
 
 Demo accounts are listed in the backend README.
 
+## Deploying
+
+`vercel.json` builds the app and rewrites `/api/*` and `/socket.io/*` to the API on Render, so
+the browser talks to one origin. If your Render service has a different address than
+`societyhub-api.onrender.com`, change both destinations. Hosted builds use long-polling for
+live updates, because Vercel's rewrites cannot carry WebSockets. The full guide is
+[DEPLOYMENT.md](https://github.com/BharAnjali/SocietyHubBackend/blob/main/docs/DEPLOYMENT.md)
+in the backend repository.
+
+`Dockerfile` + `nginx.conf` build an image that serves the app and proxies the API to an `api`
+container; the backend's `docker-compose.yml` (`--profile full`) runs the whole stack.
+
 ## How access works in the UI
 - The session lives in HttpOnly cookies; the app never sees or stores a token. A 401 triggers
   one shared refresh, then the original request is retried.
