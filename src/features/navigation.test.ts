@@ -47,6 +47,12 @@ describe('permission-driven navigation', () => {
     expect(labels(secretary)).toEqual(['Complaints', 'Visitor log', 'Staff', 'Staff tasks']);
   });
 
+  it('facilities follow permissions', () => {
+    const resident = { 'amenities.view': ['NONE'], 'amenities.book': ['NONE'], 'parking.view': ['NONE'], 'vehicles.view': ['OWN_FLAT'], 'pets.view': ['OWN_FLAT'], 'lostfound.view': ['NONE'], 'emergency.view': ['NONE'] } as Record<string, DataScope[]>;
+    expect(labels(resident)).toEqual(['Amenities', 'Parking', 'Vehicles & pets', 'Lost & found', 'Emergency']);
+    expect(labels({ 'inventory.view': ['NONE'], 'utilities.view': ['NONE'] })).toEqual(['Inventory', 'Utilities']);
+  });
+
   it('shows nothing without permissions', () => {
     expect(labels([])).toEqual([]);
   });

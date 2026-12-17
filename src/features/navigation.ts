@@ -1,5 +1,5 @@
 import {
-  BarChart3, Building2, ClipboardCheck, DoorOpen, HardHat, MessageSquareWarning, Wrench, CalendarDays, IndianRupee, Receipt, Wallet, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
+  BarChart3, Boxes, CalendarCheck, Car, PackageSearch, ParkingSquare, Siren, Building2, ClipboardCheck, DoorOpen, HardHat, MessageSquareWarning, Wrench, CalendarDays, IndianRupee, Receipt, Wallet, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataScope } from '../services/types';
@@ -59,6 +59,18 @@ export const SOCIETY_NAV: NavGroup[] = [
       { label: 'Staff tasks', to: 'staff-tasks', icon: ClipboardCheck, anyOf: ['staff.tasks.manage'] },
       { label: 'My work', to: 'staff-tasks', icon: ClipboardCheck, anyOf: ['staff.tasks.view'], scope: 'ASSIGNED', unless: 'staff.tasks.manage' },
       { label: 'Service directory', to: 'services', icon: Wrench, anyOf: ['services.view', 'services.manage'] },
+    ],
+  },
+  {
+    label: 'Facilities',
+    items: [
+      { label: 'Amenities', to: 'amenities', icon: CalendarCheck, anyOf: ['amenities.view', 'amenities.manage'] },
+      { label: 'Parking', to: 'parking', icon: ParkingSquare, anyOf: ['parking.view'] },
+      { label: 'Vehicles & pets', to: 'vehicles', icon: Car, anyOf: ['vehicles.view', 'pets.view'] },
+      { label: 'Lost & found', to: 'lost-found', icon: PackageSearch, anyOf: ['lostfound.view'] },
+      { label: 'Emergency', to: 'emergency', icon: Siren, anyOf: ['emergency.view', 'emergency.broadcast'] },
+      { label: 'Inventory', to: 'inventory', icon: Boxes, anyOf: ['inventory.view'] },
+      { label: 'Utilities', to: 'utilities', icon: Gauge, anyOf: ['utilities.view'] },
     ],
   },
   {

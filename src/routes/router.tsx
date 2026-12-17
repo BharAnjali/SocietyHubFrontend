@@ -27,6 +27,13 @@ import { ServicesPage } from '../features/services/ServicesPage';
 import { StaffPage } from '../features/staff/StaffPage';
 import { StaffTasksPage } from '../features/staff/StaffTasksPage';
 import { VisitorsPage } from '../features/visitors/VisitorsPage';
+import { AmenitiesPage } from '../features/facilities/AmenitiesPage';
+import { EmergencyPage } from '../features/facilities/EmergencyPage';
+import { InventoryPage } from '../features/facilities/InventoryPage';
+import { LostFoundPage } from '../features/facilities/LostFoundPage';
+import { ParkingPage } from '../features/facilities/ParkingPage';
+import { UtilitiesPage } from '../features/facilities/UtilitiesPage';
+import { VehiclesPetsPage } from '../features/facilities/VehiclesPetsPage';
 import { MembersPage } from '../features/memberships/MembersPage';
 import { ResidentsPage } from '../features/residents/ResidentsPage';
 import { PlatformRoleEditorPage, PlatformRolesPage, SocietyRoleEditorPage, SocietyRolesPage } from '../features/permissions/RolesPages';
@@ -103,6 +110,13 @@ export const routes = [
           { path: 'staff', element: p(['staff.view'], <StaffPage />) },
           { path: 'staff-tasks', element: p(['staff.tasks.view', 'staff.tasks.manage'], <StaffTasksPage />) },
           { path: 'services', element: p(['services.view', 'services.manage'], <ServicesPage />) },
+          { path: 'amenities', element: p(['amenities.view', 'amenities.manage'], <AmenitiesPage />) },
+          { path: 'parking', element: p(['parking.view'], <ParkingPage />) },
+          { path: 'vehicles', element: p(['vehicles.view', 'pets.view'], <VehiclesPetsPage />) },
+          { path: 'lost-found', element: p(['lostfound.view'], <LostFoundPage />) },
+          { path: 'emergency', element: p(['emergency.view', 'emergency.broadcast'], <EmergencyPage />) },
+          { path: 'inventory', element: p(['inventory.view'], <InventoryPage />) },
+          { path: 'utilities', element: p(['utilities.view'], <UtilitiesPage />) },
           { path: 'roles', element: p(['roles.view'], <SocietyRolesPage />) },
           { path: 'roles/:roleId', element: p(['roles.view'], <SocietyRoleEditorPage />) },
           { path: 'profile', element: p(['society.view'], <SocietyProfilePage />) },
