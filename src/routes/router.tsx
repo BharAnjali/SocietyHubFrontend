@@ -21,6 +21,12 @@ import { MeetingDetailPage, MeetingsPage, TasksPage } from '../features/meetings
 import { BillingPage } from '../features/finance/BillingPage';
 import { DuesPage } from '../features/finance/DuesPage';
 import { ExpensesPage } from '../features/finance/ExpensesPage';
+import { ComplaintDetailPage } from '../features/complaints/ComplaintDetailPage';
+import { ComplaintsPage } from '../features/complaints/ComplaintsPage';
+import { ServicesPage } from '../features/services/ServicesPage';
+import { StaffPage } from '../features/staff/StaffPage';
+import { StaffTasksPage } from '../features/staff/StaffTasksPage';
+import { VisitorsPage } from '../features/visitors/VisitorsPage';
 import { MembersPage } from '../features/memberships/MembersPage';
 import { ResidentsPage } from '../features/residents/ResidentsPage';
 import { PlatformRoleEditorPage, PlatformRolesPage, SocietyRoleEditorPage, SocietyRolesPage } from '../features/permissions/RolesPages';
@@ -91,6 +97,12 @@ export const routes = [
           { path: 'billing', element: p(['maintenance.view'], <BillingPage />) },
           { path: 'expenses', element: p(['expenses.view'], <ExpensesPage />) },
           { path: 'finance', element: p(['reports.financial'], <Suspense fallback={<Spinner />}><FinanceOverview /></Suspense>) },
+          { path: 'complaints', element: p(['complaints.view', 'complaints.create'], <ComplaintsPage />) },
+          { path: 'complaints/:complaintId', element: p(['complaints.view', 'complaints.create'], <ComplaintDetailPage />) },
+          { path: 'visitors', element: p(['visitors.view', 'visitors.register', 'visitors.preapprove', 'visitors.approve'], <VisitorsPage />) },
+          { path: 'staff', element: p(['staff.view'], <StaffPage />) },
+          { path: 'staff-tasks', element: p(['staff.tasks.view', 'staff.tasks.manage'], <StaffTasksPage />) },
+          { path: 'services', element: p(['services.view', 'services.manage'], <ServicesPage />) },
           { path: 'roles', element: p(['roles.view'], <SocietyRolesPage />) },
           { path: 'roles/:roleId', element: p(['roles.view'], <SocietyRoleEditorPage />) },
           { path: 'profile', element: p(['society.view'], <SocietyProfilePage />) },

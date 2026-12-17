@@ -22,6 +22,10 @@ export function useRealtime(userId: string | undefined) {
       if (n.type.startsWith('ANNOUNCEMENT')) void qc.invalidateQueries({ queryKey: ['announcements'] });
       if (n.type.startsWith('ELECTION')) void qc.invalidateQueries({ queryKey: ['elections'] });
       if (n.type.startsWith('MEETING') || n.type.startsWith('ACTION')) void qc.invalidateQueries({ queryKey: ['meetings'] });
+      if (n.type.startsWith('COMPLAINT')) void qc.invalidateQueries({ queryKey: ['complaints'] });
+      if (n.type.startsWith('VISITOR')) void qc.invalidateQueries({ queryKey: ['visitors'] });
+      if (n.type.startsWith('PROVIDER')) void qc.invalidateQueries({ queryKey: ['services'] });
+      if (n.type.startsWith('STAFF')) void qc.invalidateQueries({ queryKey: ['staff'] });
     });
     socket.on('access.changed', () => void qc.invalidateQueries({ queryKey: ['access'] }));
     return () => {

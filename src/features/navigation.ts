@@ -1,5 +1,5 @@
 import {
-  BarChart3, Building2, CalendarDays, IndianRupee, Receipt, Wallet, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
+  BarChart3, Building2, ClipboardCheck, DoorOpen, HardHat, MessageSquareWarning, Wrench, CalendarDays, IndianRupee, Receipt, Wallet, ClipboardList, Contact, FileText, Landmark, ListTodo, Megaphone, Users2, Vote, Gauge, House, KeyRound, LayoutDashboard, ScrollText, ShieldCheck, Users, UserRoundCog,
   type LucideIcon,
 } from 'lucide-react';
 import type { DataScope } from '../services/types';
@@ -14,6 +14,8 @@ export interface NavItem {
   scope?: DataScope;
   /** …or only when it is NOT held with this scope (e.g. residents see "My home", the office sees "Flats"). */
   notScope?: DataScope;
+  /** Hidden when the user holds this permission (another item covers them). */
+  unless?: string;
   end?: boolean;
 }
 export interface NavGroup {
@@ -44,6 +46,19 @@ export const SOCIETY_NAV: NavGroup[] = [
       { label: 'Billing', to: 'billing', icon: Receipt, anyOf: ['maintenance.view'], scope: 'ALL' },
       { label: 'Expenses', to: 'expenses', icon: IndianRupee, anyOf: ['expenses.view'] },
       { label: 'Finance overview', to: 'finance', icon: BarChart3, anyOf: ['reports.financial'] },
+    ],
+  },
+  {
+    label: 'Operations',
+    items: [
+      { label: 'Complaints', to: 'complaints', icon: MessageSquareWarning, anyOf: ['complaints.view', 'complaints.create'] },
+      { label: 'Gate', to: 'visitors', icon: DoorOpen, anyOf: ['visitors.register'] },
+      { label: 'Visitors', to: 'visitors', icon: DoorOpen, anyOf: ['visitors.view', 'visitors.preapprove'], notScope: 'ALL', unless: 'visitors.register' },
+      { label: 'Visitor log', to: 'visitors', icon: DoorOpen, anyOf: ['visitors.view'], scope: 'ALL', unless: 'visitors.register' },
+      { label: 'Staff', to: 'staff', icon: HardHat, anyOf: ['staff.view'] },
+      { label: 'Staff tasks', to: 'staff-tasks', icon: ClipboardCheck, anyOf: ['staff.tasks.manage'] },
+      { label: 'My work', to: 'staff-tasks', icon: ClipboardCheck, anyOf: ['staff.tasks.view'], scope: 'ASSIGNED', unless: 'staff.tasks.manage' },
+      { label: 'Service directory', to: 'services', icon: Wrench, anyOf: ['services.view', 'services.manage'] },
     ],
   },
   {
@@ -92,6 +107,7 @@ export function visibleGroups(groups: NavGroup[], can: (key: string, scope?: Dat
     if (!i.anyOf.some((k) => can(k))) return false;
     if (i.scope && !can(i.anyOf[0]!, i.scope)) return false;
     if (i.notScope && can(i.anyOf[0]!, i.notScope)) return false;
+    if (i.unless && can(i.unless)) return false;
     return true;
   };
   return groups.map((g) => ({ ...g, items: g.items.filter(show) })).filter((g) => g.items.length > 0);

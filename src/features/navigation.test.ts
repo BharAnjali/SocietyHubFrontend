@@ -38,6 +38,15 @@ describe('permission-driven navigation', () => {
     expect(labels({ 'maintenance.view': ['ALL'], 'expenses.view': ['NONE'], 'reports.financial': ['NONE'] })).toEqual(['Billing', 'Expenses', 'Finance overview']);
   });
 
+  it('operations: the gate, households and staff each see their own entries', () => {
+    const resident = { 'complaints.create': ['NONE'], 'complaints.view': ['OWN'], 'visitors.view': ['OWN_FLAT'], 'visitors.preapprove': ['OWN_FLAT'], 'services.view': ['NONE'] } as Record<string, DataScope[]>;
+    expect(labels(resident)).toEqual(['Complaints', 'Visitors', 'Service directory']);
+    const guard = { 'visitors.view': ['ALL'], 'visitors.register': ['NONE'], 'staff.tasks.view': ['ASSIGNED'] } as Record<string, DataScope[]>;
+    expect(labels(guard)).toEqual(['Gate', 'My work']);
+    const secretary = { 'complaints.view': ['ALL'], 'visitors.view': ['ALL'], 'staff.view': ['NONE'], 'staff.tasks.view': ['ALL'], 'staff.tasks.manage': ['NONE'] } as Record<string, DataScope[]>;
+    expect(labels(secretary)).toEqual(['Complaints', 'Visitor log', 'Staff', 'Staff tasks']);
+  });
+
   it('shows nothing without permissions', () => {
     expect(labels([])).toEqual([]);
   });
