@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'coverage']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -19,5 +19,11 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+  },
+  {
+    // Context modules export a provider with its hook, and the router exports its table;
+    // this rule only affects hot-reload granularity in development.
+    files: ['src/contexts/**', 'src/routes/router.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])
