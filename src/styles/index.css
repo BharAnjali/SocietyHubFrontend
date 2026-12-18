@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
+
+/*
+ * SocietyHub tokens.
+ * Navy is the identity (sidebar, headings); blue is for actions only;
+ * status colours always travel with an icon and a word, never alone.
+ */
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #13233d;
+  --color-ink-soft: #2a3b57;
+  --color-muted: #5a6678;
+  --color-faint: #8592a5;
+  --color-line: #dde3ec;
+  --color-line-strong: #c5cfdc;
+  --color-page: #f4f6f9;
+  --color-panel: #ffffff;
+  --color-wash: #eef2f8;
+
+  --color-action: #1d4ed8;
+  --color-action-hover: #1a43bb;
+  --color-action-soft: #e8eefc;
+  --color-sky: #8fb0ff;
+
+  --color-good: #17784a;
+  --color-good-soft: #e5f4ec;
+  --color-warn: #94600a;
+  --color-warn-soft: #fbf1dc;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdecea;
+
+  --radius-panel: 10px;
+  --radius-control: 8px;
+
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.015em;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'tnum' 0;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
