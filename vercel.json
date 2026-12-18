@@ -4,8 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://societyhub-api.onrender.com/api/:path*" },
-    { "source": "/socket.io/:path*", "destination": "https://societyhub-api.onrender.com/socket.io/:path*" },
+    { "source": "/api/:path*", "destination": "https://societyhub-api-g6br.onrender.com/api/:path*" },
+    { "source": "/socket.io/:path*", "destination": "https://societyhub-api-g6br.onrender.com/socket.io/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
