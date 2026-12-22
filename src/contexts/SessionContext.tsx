@@ -28,6 +28,17 @@ async function fetchMe(): Promise<User | null> {
   }
 }
 
+/**
+ * Forget everything cached for a previous session, then record the new user.
+ * The 'me' query is kept (only its data replaced): removing it with qc.clear()
+ * detached the mounted session observer, so the app never noticed the sign-in
+ * and stayed on the login page until a reload.
+ */
+function startSession(qc: ReturnType<typeof useQueryClient>, user: User) {
+  qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
+  qc.setQueryData(['me'], user);
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: 60_000 });
@@ -53,8 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(
     async (email: string, password: string) => {
       const { data } = await api.post<{ user: User }>('/auth/login', { email, password });
-      qc.clear();
-      qc.setQueryData(['me'], data.user);
+      startSession(qc, data.user);
       return data.user;
     },
     [qc],
@@ -63,8 +73,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (input: { fullName: string; email: string; mobile?: string; password: string }) => {
       const { data } = await api.post<{ user: User }>('/auth/register', input);
-      qc.clear();
-      qc.setQueryData(['me'], data.user);
+      startSession(qc, data.user);
       return data.user;
     },
     [qc],
@@ -74,7 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       await api.post('/auth/logout');
     } finally {
-      qc.clear();
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
       qc.setQueryData(['me'], null);
     }
   }, [qc]);
