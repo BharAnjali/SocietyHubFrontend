@@ -32,6 +32,10 @@ live updates, because Vercel's rewrites cannot carry WebSockets. The full guide 
 [DEPLOYMENT.md](https://github.com/BharAnjali/SocietyHubBackend/blob/main/docs/DEPLOYMENT.md)
 in the backend repository.
 
+For a public demo, set `VITE_DEMO_PASSWORD` in Vercel to the demo accounts' password (and
+`DEMO_READONLY_EMAILS=@greenvalley.demo,@sunrise.demo` on the API, so they are read-only). The
+sign-in page then offers one-click "Try as …" buttons. Without it, no demo buttons are shown.
+
 `Dockerfile` + `nginx.conf` build an image that serves the app and proxies the API to an `api`
 container; the backend's `docker-compose.yml` (`--profile full`) runs the whole stack.
 

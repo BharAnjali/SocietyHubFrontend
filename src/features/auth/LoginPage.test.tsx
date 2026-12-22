@@ -62,4 +62,21 @@ describe('sign-in and protected routes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Invalid email or password'));
   });
+
+  it('hides the demo sign-in unless the build has a demo password', async () => {
+    renderApp('/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+    expect(screen.queryByText('Look around without an account')).not.toBeInTheDocument();
+  });
+
+  it('signs in to a demo account in one click', async () => {
+    vi.stubEnv('VITE_DEMO_PASSWORD', 'Demo-password-123');
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { user: { id: 'u1', email: 'owner@greenvalley.demo', fullName: 'Sanjay Gupta' } } });
+    renderApp('/login');
+    fireEvent.click(await screen.findByRole('button', { name: /Try as resident/ }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith('/auth/login', { email: 'owner@greenvalley.demo', password: 'Demo-password-123' }),
+    );
+    vi.unstubAllEnvs();
+  });
 });
