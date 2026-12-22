@@ -1,4 +1,4 @@
-import { CircleDashed, KeyRound } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { PageHeader, Panel } from '../../components/ui/Layout';
@@ -101,12 +101,6 @@ export function SocietyDashboard() {
         </Panel>
       </div>
 
-      {!can('memberships.view') && (
-        <p className="mt-6 flex items-center gap-2 text-sm text-muted">
-          <CircleDashed className="size-4" aria-hidden />
-          Dues, complaints and notices appear here as those features are switched on.
-        </p>
-      )}
     </>
   );
 }

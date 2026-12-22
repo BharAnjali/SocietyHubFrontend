@@ -1,8 +1,9 @@
 /**
  * One-click demo sign-in for the public deployment. Shown only when the build
- * has VITE_DEMO_PASSWORD (set in Vercel). The demo accounts are read-only on
- * the server (DEMO_READONLY_EMAILS covers their whole domains), so publishing
- * this password lets visitors look around without being able to change data.
+ * has VITE_DEMO_PASSWORD (set in Vercel). On the server the demo domains are
+ * listed in DEMO_SHARED_EMAILS (visitors can use the app but not change
+ * accounts, roles, members, settings or delete anything) or DEMO_READONLY_EMAILS
+ * (look only), so publishing this password cannot break the demo.
  */
 export const DEMO_ACCOUNTS = [
   { role: 'Resident', who: 'Sanjay Gupta, owner of A-204', email: 'owner@greenvalley.demo' },
