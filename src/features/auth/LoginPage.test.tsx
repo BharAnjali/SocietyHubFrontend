@@ -25,6 +25,7 @@ function renderApp(path: string) {
               <Route path="/login" element={<LoginPage />} />
             </Route>
             <Route element={<RequireAuth />}>
+              <Route path="/" element={<p>Home after sign-in</p>} />
               <Route path="/private" element={<p>Private area</p>} />
             </Route>
           </Routes>
@@ -78,5 +79,20 @@ describe('sign-in and protected routes', () => {
       expect(post).toHaveBeenCalledWith('/auth/login', { email: 'owner@greenvalley.demo', password: 'Demo-password-123' }),
     );
     vi.unstubAllEnvs();
+  });
+
+  it('leaves the login page as soon as the sign-in succeeds, without a reload', async () => {
+    const user = { id: 'u1', email: 'asha@example.com', fullName: 'Asha' };
+    vi.spyOn(api, 'get').mockImplementation((url: string) =>
+      url === '/me/access'
+        ? Promise.resolve({ data: { grantsAll: false, permissions: [] } })
+        : Promise.reject(unauthorized('Not signed in')),
+    );
+    vi.spyOn(api, 'post').mockResolvedValue({ data: { user } });
+    renderApp('/login');
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Correct-horse-9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Home after sign-in')).toBeInTheDocument();
   });
 });
