@@ -8,6 +8,7 @@ import { Field, Input } from '../../components/ui/Field';
 import { useSession } from '../../contexts/SessionContext';
 import { AuthLayout } from '../../layouts/AuthLayout';
 import { errorMessage } from '../../services/api';
+import { DEMO_ACCOUNTS, demoPassword } from './demo';
 import { loginSchema } from './schemas';
 
 export function LoginPage() {
@@ -16,6 +17,21 @@ export function LoginPage() {
   const from = (useLocation().state as { from?: string } | null)?.from;
   const [error, setError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
+  const demo = demoPassword();
+  const [demoBusy, setDemoBusy] = useState<string | null>(null);
+
+  const tryDemo = async (email: string) => {
+    setError(null);
+    setDemoBusy(email);
+    try {
+      await signIn(email, demo!);
+      navigate('/', { replace: true });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setDemoBusy(null);
+    }
+  };
 
   const onSubmit = form.handleSubmit(async (v) => {
     setError(null);
@@ -61,6 +77,30 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+      {demo && (
+        <section aria-labelledby="demo-heading" className="mt-8 border-t border-line pt-6">
+          <h2 id="demo-heading" className="font-semibold">Look around without an account</h2>
+          <p className="mt-1 text-sm text-muted">
+            Sign in to Green Valley Apartments, a sample society with residents, bills, complaints and visitors. The demo is
+            read-only: you can open everything your role allows, but changes are switched off.
+          </p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {DEMO_ACCOUNTS.map((a) => (
+              <li key={a.email}>
+                <button
+                  type="button"
+                  onClick={() => void tryDemo(a.email)}
+                  disabled={!!demoBusy}
+                  className="flex w-full flex-col items-start rounded-[var(--radius-control)] border border-line-strong px-3 py-2 text-left hover:border-action hover:bg-wash disabled:opacity-60"
+                >
+                  <span className="font-medium">{demoBusy === a.email ? 'Signing in…' : `Try as ${a.role.toLowerCase()}`}</span>
+                  <span className="text-sm text-muted">{a.who}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </AuthLayout>
   );
 }
