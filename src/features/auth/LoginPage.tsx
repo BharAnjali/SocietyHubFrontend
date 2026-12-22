@@ -81,8 +81,9 @@ export function LoginPage() {
         <section aria-labelledby="demo-heading" className="mt-8 border-t border-line pt-6">
           <h2 id="demo-heading" className="font-semibold">Look around without an account</h2>
           <p className="mt-1 text-sm text-muted">
-            Sign in to Green Valley Apartments, a sample society with residents, bills, complaints and visitors. The demo is
-            read-only: you can open everything your role allows, but changes are switched off.
+            Sign in to Green Valley Apartments, a sample society with residents, bills, complaints and visitors. Try things
+            out: raise a complaint, approve a visitor, book the clubhouse. Other visitors share this demo, and accounts, roles
+            and settings are locked.
           </p>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {DEMO_ACCOUNTS.map((a) => (
